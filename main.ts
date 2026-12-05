@@ -1,4 +1,4 @@
-// news-image-20261204 entrypoint (v3 recognisable-pictogram rebuild).
+// news-image-20261204 entrypoint (v4 light-framing rebuild).
 // Copies the pre-rendered entry.png (rendered locally by render.py)
 // into the output directory. Node standard library only.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
@@ -47,4 +47,4 @@ if (width > MAX_DIM || height > MAX_DIM) {
   console.error(`gate check failed: ${width}x${height} exceeds ${MAX_DIM}x${MAX_DIM}`);
   process.exit(1);
 }
-console.log("gate check passed: PNG within 1 MiB and 1024x1024 (v3)");
+console.log("gate check passed: PNG within 1 MiB and 1024x1024 (v4)");

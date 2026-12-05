@@ -23,6 +23,16 @@ or UPDATE (earlier event with its Friday development named). Items
 scheduled later on Friday are marked "due" with their UTC time;
 forecasts are labelled as forecasts.
 
+Version 4 keeps the same 33 stories, numbers, sources and scenes
+and rebuilds the cards for legibility: a light 1px panel border
+instead of heavy navy framing, no outline box around the scenes,
+the region and peg as one bold text label (red TODAY, grey UPDATE)
+instead of a navy strip with a separate peg chip, at most six
+elements per card, every medium headline at a true 17px, and
+SemiBold facts in near-black ink on white. The layout is measured
+in ink widths so no headline, fact, source line or footer is
+clipped or overlapped.
+
 Lead stories: Kyiv's day of mourning for 13 dead in two days of
 strikes; the strongest El Niño on record nearing its peak; Vice
 President Duterte due to testify in Manila; Bitcoin sliding while gold
