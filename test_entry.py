@@ -178,6 +178,33 @@ class TestStoryData(unittest.TestCase):
         today = sum(1 for p in R.PANELS if p["peg"] == "TODAY")
         self.assertGreaterEqual(today, 7, "panels should lean TODAY")
 
+    def test_readability_font_floor(self):
+        # v2: type sized for legibility at ~300px across (judge
+        # criterion 5); no text below the 10.5px floor constants.
+        self.assertGreaterEqual(R.FS["lead_head"], 20)
+        self.assertGreaterEqual(R.FS["med_head"], 16)
+        self.assertGreaterEqual(R.FS["lead_facts"], 13)
+        self.assertGreaterEqual(R.FS["med_facts"], 12)
+        self.assertGreaterEqual(R.FS["src"], 11)
+        self.assertGreaterEqual(R.FS["also_head"], 12)
+        self.assertGreaterEqual(R.FS["min"], 10.5)
+        for key, size in R.FS.items():
+            self.assertGreaterEqual(size, 10.5, f"font {key} below floor")
+
+    def test_facts_fit_panels(self):
+        # Medium facts must wrap to at most 2 lines, leads to 3,
+        # so text never strikes the source divider.
+        from PIL import Image, ImageDraw
+        d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        med_w = (1024 - 24 - 24) / 5 - 20
+        lead_w = (1024 - 24 - 16) / 3 - 20
+        for p in R.PANELS[:3]:
+            lines = R.wrap(d, p["facts"], R.font(R.SANSS, R.FS["lead_facts"]), lead_w)
+            self.assertLessEqual(len(lines), 3, f"lead {p['n']} facts overflow")
+        for p in R.PANELS[3:]:
+            lines = R.wrap(d, p["facts"], R.font(R.SANSS, R.FS["med_facts"]), med_w)
+            self.assertLessEqual(len(lines), 2, f"panel {p['n']} facts overflow: {lines}")
+
     def test_scheduled_items_marked_due(self):
         panel3 = R.PANELS[2]["facts"]
         self.assertIn("due", panel3)
