@@ -23,20 +23,25 @@ or UPDATE (earlier event with its Friday development named). Items
 scheduled later on Friday are marked "due" with their UTC time;
 forecasts are labelled as forecasts.
 
-Version 4 keeps the same 33 stories, numbers, sources and scenes
-and rebuilds the cards for legibility: a light 1px panel border
-instead of heavy navy framing, no outline box around the scenes,
-the region and peg as one bold text label (red TODAY, grey UPDATE)
-instead of a navy strip with a separate peg chip, at most six
-elements per card, every medium headline at a true 17px, and
-SemiBold facts in near-black ink on white. The layout is measured
-in ink widths so no headline, fact, source line or footer is
-clipped or overlapped.
+Version 5 keeps the same 33 stories, numbers and sources and
+restructures the editorial tiers: the lead tier is now Kyiv's
+mourning, the record El Niño and the Saudi ship mystery
+(accident or strike?) at 26px headlines over 104px scenes with
+at most three large story-specific motifs each, while the ten
+medium panels run subordinate at 15px headlines over 44px
+scenes. Duterte's testimony moves to medium panel 4, map pins
+follow the new numbering, and the ALSO list runs one line per
+story (headline plus region, chip and source inline). The v4
+light framing stays: 1px panel borders, no scene outlines,
+region+peg text labels, at most six elements per card, and an
+ink-measured layout so no headline, fact, source line or footer
+is clipped or overlapped.
 
 Lead stories: Kyiv's day of mourning for 13 dead in two days of
-strikes; the strongest El Niño on record nearing its peak; Vice
-President Duterte due to testify in Manila; Bitcoin sliding while gold
-climbs; and the Paris shadow-fleet talks.
+strikes; the strongest El Niño on record nearing its peak; the
+Saudi ship mystery — four Syrian officers dead, accident or
+strike; Bitcoin sliding while gold climbs; and the Paris
+shadow-fleet talks.
 
 ## Run
 

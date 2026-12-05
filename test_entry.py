@@ -179,21 +179,22 @@ class TestStoryData(unittest.TestCase):
         self.assertGreaterEqual(today, 7, "panels should lean TODAY")
 
     def test_readability_font_floor(self):
-        # v4 floors (PLAN-v4 Bagian 6): facts and ALSO type rose,
-        # the absolute floor is the task floor of 9.5px.
-        self.assertGreaterEqual(R.FS["lead_head"], 20)
-        self.assertGreaterEqual(R.FS["med_head"], 17)
-        self.assertGreaterEqual(R.FS["lead_facts"], 13.5)
-        self.assertGreaterEqual(R.FS["med_facts"], 12.5)
+        # v5 tier floors (PLAN-v5 Bagian 6): lead type rose,
+        # medium type fell; the absolute floor stays 9.5px
+        # (ALSO row A27 sits exactly on it, pinned in v5 tests).
+        self.assertGreaterEqual(R.FS["lead_head"], 26)
+        self.assertGreaterEqual(R.FS["med_head"], 15)
+        self.assertGreaterEqual(R.FS["lead_facts"], 14)
+        self.assertGreaterEqual(R.FS["med_facts"], 11)
         self.assertGreaterEqual(R.FS["src"], 10.5)
-        self.assertGreaterEqual(R.FS["also_head"], 10.5)
+        self.assertGreaterEqual(R.FS["also_head"], 10)
         self.assertGreaterEqual(R.FS["min"], 9.5)
         for key, size in R.FS.items():
             self.assertGreaterEqual(size, 9.5, f"font {key} below floor")
 
     def test_facts_fit_panels(self):
-        # v4: wrap on the safe widths (text width minus 1.5px) in
-        # SemiBold 12.5/13.5; mediums at most 2 lines, leads 3.
+        # v5: lead facts SemiBold 14 on wrap 313.8 (<=3 lines),
+        # medium facts SemiBold 11 on wrap 182.1 (<=2 lines).
         from PIL import Image, ImageDraw
         d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
         med_w = 182.1
@@ -206,8 +207,9 @@ class TestStoryData(unittest.TestCase):
             self.assertLessEqual(len(lines), 2, f"panel {p['n']} facts overflow: {lines}")
 
     def test_scheduled_items_marked_due(self):
-        panel3 = R.PANELS[2]["facts"]
-        self.assertIn("due", panel3)
+        # v5 numbering: Duterte is panel 4 (PANELS[3]), chess 13.
+        panel4 = R.PANELS[3]["facts"]
+        self.assertIn("due", panel4)
         panel13 = R.PANELS[12]["facts"]
         self.assertIn("due", panel13)
         also14 = R.ALSO[0][1]
@@ -239,8 +241,9 @@ class TestV3Scenes(unittest.TestCase):
         self.assertNotIn("RED", src)
 
     def test_scene_heights_big_enough(self):
-        self.assertGreaterEqual(R.SCENE_H_LEAD, 80)
-        self.assertGreaterEqual(R.SCENE_H_MED, 54)
+        # v5 tiers: leads >=100px, mediums exactly 44px.
+        self.assertGreaterEqual(R.SCENE_H_LEAD, 100)
+        self.assertEqual(R.SCENE_H_MED, 44)
 
     def test_light_scene_grounds(self):
         from PIL import Image, ImageDraw
@@ -268,13 +271,14 @@ class TestV3Scenes(unittest.TestCase):
         self.assertIn("3", inspect.getsource(R.scene_chess))
 
     def test_frozen_numbers_and_sources(self):
+        # v5 numbering: 3=Saudi, 4=Duterte, 5=Markets, 6=NATO.
         expected = {
             1: (["13", "31"], "Al Jazeera · Kyiv Independent"),
             2: (["1950", "3.6", "2027", "49M"], "WMO · Reuters"),
-            3: (["49", "10:00", "02:00", "817M"], "ABS-CBN · The Chronicle"),
-            4: (["53K", "50.9K", "3,737"], "Finnhub · Kitco"),
-            5: ([], "Reuters · Arab News"),
-            6: (["4"], "Reuters · AP"),
+            3: (["4"], "Reuters · AP"),
+            4: (["49", "10:00", "02:00", "817M"], "ABS-CBN · The Chronicle"),
+            5: (["53K", "50.9K", "3,737"], "Finnhub · Kitco"),
+            6: ([], "Reuters · Arab News"),
             7: (["177-65", "543", "815", "14/28"], "Hindu BusinessLine · TOI"),
             8: (["2023"], "BBC · AP"),
             9: (["48", "46"], "Reuters · Al Jazeera"),
@@ -424,29 +428,36 @@ class TestV4LightCards(unittest.TestCase):
         self.assertNotIn("rectangle", seg, "no background behind the label")
         self.assertNotIn("chip(", seg, "no peg chip inside the label")
 
-    def test_headline_medium_17_no_shrink(self):
-        self.assertEqual(R.FS["med_head"], 17)
+    def test_headline_tiers_fit(self):
+        # v5: leads true 26px (27px overflows panel 1), mediums
+        # true 15px, no shrink loop anywhere.
+        self.assertEqual(R.FS["lead_head"], 26)
+        self.assertEqual(R.FS["med_head"], 15)
         self.assertNotIn("hsize", self._draw_src(), "headline shrink loop must be gone")
         from PIL import Image, ImageDraw
         d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
         L = R.LAYOUT
         for p in R.PANELS[:3]:
             for ln in p["head"]:
-                self.assertLessEqual(self._ink_w(d, ln, R.font(R.SERIF, 23)), L["lead_text_w"],
-                                     f"lead {p['n']} headline ink overflow")
+                self.assertLessEqual(self._ink_w(d, ln, R.font(R.SERIF, 26)), L["lead_text_w"],
+                                     f"lead {p['n']} headline ink overflow at 26px")
+        self.assertGreater(self._ink_w(d, R.PANELS[0]["head"][1], R.font(R.SERIF, 27)),
+                           L["lead_text_w"], "26px must be the largest legal lead size")
         for p in R.PANELS[3:]:
             for ln in p["head"]:
-                self.assertLessEqual(self._ink_w(d, ln, R.font(R.SERIF, 17)), L["med_text_w"],
-                                     f"panel {p['n']} headline ink overflow at 17px")
+                self.assertLessEqual(self._ink_w(d, ln, R.font(R.SERIF, 15)), L["med_text_w"],
+                                     f"panel {p['n']} headline ink overflow at 15px")
 
-    def test_facts_semibold_two_lines(self):
-        self.assertEqual(R.FS["med_facts"], 12.5)
-        self.assertEqual(R.FS["lead_facts"], 13.5)
+    def test_facts_tiers_fit(self):
+        # v5: lead facts SemiBold 14 (<=3 lines), medium facts
+        # SemiBold 11 (<=2 lines), why-lines <=1 line at 11px.
+        self.assertEqual(R.FS["lead_facts"], 14)
+        self.assertEqual(R.FS["med_facts"], 11)
         from PIL import Image, ImageDraw
         d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
         L = R.LAYOUT
         for p in R.PANELS[:3]:
-            f = R.font(R.SANSS, 13.5)
+            f = R.font(R.SANSS, 14)
             lines = R.wrap(d, p["facts"], f, L["lead_wrap_w"])
             self.assertLessEqual(len(lines), 3, f"lead {p['n']} facts overflow")
             for ln in lines:
@@ -454,7 +465,7 @@ class TestV4LightCards(unittest.TestCase):
             self.assertLessEqual(len(R.wrap(d, p["why"], R.font(R.SANSB, 11), L["lead_wrap_w"])), 1,
                                  f"lead {p['n']} why wraps")
         for p in R.PANELS[3:]:
-            f = R.font(R.SANSS, 12.5)
+            f = R.font(R.SANSS, 11)
             lines = R.wrap(d, p["facts"], f, L["med_wrap_w"])
             self.assertLessEqual(len(lines), 2, f"panel {p['n']} facts overflow: {lines}")
             for ln in lines:
@@ -475,7 +486,7 @@ class TestV4LightCards(unittest.TestCase):
                                  L["lead_text_w"] if lead else L["med_text_w"],
                                  f"panel {p['n']} label overflow")
 
-    def test_source_row_fit_all_panels(self):
+    def test_source_row_fit_v5(self):
         self.assertEqual(R.SRC_COLOR, R.INK)
         self.assertEqual(R.SRC_FONT_NAME, R.SANS)
         from PIL import Image, ImageDraw
@@ -492,36 +503,50 @@ class TestV4LightCards(unittest.TestCase):
             total = self._ink_w(d, p["src"], R.font(R.SANS, size)) + 4 + chip_total
             self.assertLessEqual(total, tw - 1,
                                  f"panel {p['n']} source+chip margin <1px: {total:.1f} vs {tw}")
-            if p["n"] == 7:
-                self.assertEqual(size, 9.5, "P7 source must shrink to the floor")
+            if p["n"] in (4, 7):
+                # v5: Duterte (4) joins India (7) at the 9.5 floor.
+                self.assertEqual(size, 9.5, f"panel {p['n']} source must shrink to the floor")
             else:
                 self.assertEqual(size, 10.5, f"panel {p['n']} source shrank unexpectedly")
 
-    def test_ink_gaps_panels(self):
+    def test_ink_gaps_v5(self):
+        # v5 tier geometry: gaps measured from LAYOUT offsets and
+        # the actual strings' textbbox ink, panels 2/3 (leads),
+        # 4/7/9/12 (mediums). Floors pinned from Session B
+        # measurements: every block gap >=2.0px.
         from PIL import Image, ImageDraw
         d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
         L = R.LAYOUT
-        for n in (2, 7, 9, 12):
+        for n in (2, 3, 4, 7, 9, 12):
             p = [q for q in R.PANELS if q["n"] == n][0]
             lead = n <= 3
             if lead:
                 scene_b = L["scene_inset"] + R.SCENE_H_LEAD
                 lab_y, lf = L["lead_label_y"], R.font(R.SANSB, 11.5)
                 hy = [L["lead_head_y"], L["lead_head_y"] + L["lead_head_pitch"]]
-                hf, fy0, fp, ff, ww, h = R.font(R.SERIF, 23), L["lead_facts_y"], L["lead_facts_pitch"], R.font(R.SANSS, 13.5), L["lead_wrap_w"], L["lead_h"]
+                hf, fy0, fp, ff, ww, h = R.font(R.SERIF, 26), L["lead_facts_y"], L["lead_facts_pitch"], R.font(R.SANSS, 14), L["lead_wrap_w"], L["lead_h"]
+                head_floor = 3.5
             else:
                 scene_b = L["scene_inset"] + R.SCENE_H_MED
                 lab_y, lf = L["med_label_y"], R.font(R.SANSB, 10.5)
                 hy = [L["med_head_y"], L["med_head_y"] + L["med_head_pitch"]]
-                hf, fy0, fp, ff, ww, h = R.font(R.SERIF, 17), L["med_facts_y"], L["med_facts_pitch"], R.font(R.SANSS, 12.5), L["med_wrap_w"], L["med_h"]
+                hf, fy0, fp, ff, ww, h = R.font(R.SERIF, 15), L["med_facts_y"], L["med_facts_pitch"], R.font(R.SANSS, 11), L["med_wrap_w"], L["med_h"]
+                head_floor = 2.5
             lb = self._box(d, self._label(p), lf)
             lab_t, lab_b = lab_y + lb[1], lab_y + lb[3]
             hb = [self._box(d, t, hf) for t in p["head"]]
             h_t, h_b = hy[0] + hb[0][1], hy[1] + hb[1][3]
+            head_gap = (hy[1] + hb[1][1]) - (hy[0] + hb[0][3])
+            self.assertGreaterEqual(head_gap, head_floor,
+                                    f"panel {n} headline ink gap {head_gap:.1f}px")
             fl = R.wrap(d, p["facts"], ff, ww)
             fb = [self._box(d, t, ff) for t in fl]
             f_t = fy0 + fb[0][1]
             f_b = fy0 + (len(fl) - 1) * fp + fb[-1][3]
+            facts_gaps = [(fy0 + (i + 1) * fp + fb[i + 1][1]) - (fy0 + i * fp + fb[i][3])
+                          for i in range(len(fl) - 1)]
+            for g in facts_gaps:
+                self.assertGreaterEqual(g, 2.0, f"panel {n} facts ink gap {g:.1f}px < 2px")
             div = h - L["divider_from_bottom"]
             chip_t = div + 3
             gaps = [lab_t - scene_b, h_t - lab_b, f_t - h_b, chip_t - div]
@@ -529,13 +554,15 @@ class TestV4LightCards(unittest.TestCase):
                 wb = self._box(d, p["why"], R.font(R.SANSB, 11))
                 wy = div - 18
                 gaps += [wy + wb[1] - f_b, div - (wy + wb[3])]
+                self.assertGreaterEqual(div - (wy + wb[3]), 3.0,
+                                        f"panel {n} why->divider gap < 3px")
             else:
                 gaps += [div - f_b]
             for g in gaps:
-                self.assertGreaterEqual(g, 2, f"panel {n} ink gap {g:.1f}px < 2px")
+                self.assertGreaterEqual(g, 2.0, f"panel {n} ink gap {g:.1f}px < 2px")
             self.assertLessEqual(chip_t + L["chip_h"], h - 6, f"panel {n} chip ink past panel pad")
 
-    def test_ink_inside_frame(self):
+    def test_ink_inside_frame_v5(self):
         import math
         from PIL import Image, ImageDraw
         d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
@@ -547,11 +574,16 @@ class TestV4LightCards(unittest.TestCase):
         db = self._box(d, lines[1], R.font(R.SANS, 10.5))
         self.assertLessEqual(L["date_line1_y"] + L["date_pitch"] + db[3], L["date_h"] - 2,
                              "date-check ink touches its border")
-        meta_bot = 0
-        for n, head, region, peg, ch, src in R.ALSO:
-            meta_bot = max(meta_bot, self._box(d, f"{region} · {peg} · {ch} · {src}", R.font(R.SANS, 9.5))[3])
-        also_bot = L["also_head_y"] + 9 * L["also_pitch"] + L["also_meta_dy"] + meta_bot
-        self.assertLessEqual(also_bot, L["bottom_h"] - 3, "ALSO meta ink leaves its panel")
+        # v5 ALSO: one line per story; the lowest row's ink (the
+        # taller of headline/suffix bbox) stays inside the panel.
+        also_bot = 0
+        for i, (n, head, region, peg, ch, src) in enumerate(R.ALSO):
+            row = i % 10
+            htxt, hsize, _off, segs = R.also_line(n)
+            hb = self._box(d, htxt, R.font(R.SANSS, hsize))[3]
+            sb = self._box(d, "".join(t for t, _c in segs), R.font(R.SANS, 9.5))[3]
+            also_bot = max(also_bot, L["also_line_y"] + row * L["also_pitch"] + max(hb, sb))
+        self.assertLessEqual(also_bot, L["bottom_h"] - 3, "ALSO ink leaves its panel")
         tx = L["timeline_x0"]
         for t, label in R.TIMELINE:
             tw = d.textlength(f"{t} {label}", font=R.font(R.SANSS, R.FS["timeline"]))
@@ -563,14 +595,18 @@ class TestV4LightCards(unittest.TestCase):
                    for a in pts for b in pts if a < b)
         self.assertGreaterEqual(mind, 16, f"map pins too close: {mind:.1f}px")
 
-    def test_frozen_v4(self):
+    def test_frozen_v5(self):
+        # v5: stories frozen byte-identical to v4 except the two
+        # pinned display changes (panel 4 facts condensed, panel 3
+        # why added, panel 4 why dropped as a medium). Numbering
+        # rotates 3-6: 3=Saudi, 4=Duterte, 5=Markets, 6=NATO.
         heads = {
             1: ["Kyiv mourns 13 dead;", "Friday day of mourning"],
             2: ["Strongest El Niño on", "record nears peak"],
-            3: ["Duterte to testify in", "Manila Friday"],
-            4: ["Bitcoin slides,", "gold climbs Friday"],
-            5: ["Rubio: Russia 'not", "serious' on peace"],
-            6: ["4 Syrian dead:", "accident or strike?"],
+            3: ["4 Syrian dead:", "accident or strike?"],
+            4: ["Duterte to testify in", "Manila Friday"],
+            5: ["Bitcoin slides,", "gold climbs Friday"],
+            6: ["Rubio: Russia 'not", "serious' on peace"],
             7: ["India's new map", "goes to the states"],
             8: ["After the hearing:", "Nvidia fallout grows"],
             9: ["Eisenkot: 'ready to", "present government'"],
@@ -586,15 +622,16 @@ class TestV4LightCards(unittest.TestCase):
             2: ("GLOBAL · CLIMATE", "UPDATE", "OFFICIAL", "+3.6C",
                 "WMO Thu: strongest since 1950; Pacific +3.6C Dec–Feb forecast, near-100% to Mar 2027; WFP 49M more food-insecure.",
                 "Why it matters: heat, floods, food prices worldwide.", "WMO · Reuters", "elnino"),
-            3: ("SE ASIA · PHILIPPINES", "TODAY", "CONFIRMED", "DAY 49",
-                "VP due on stand Fri 10:00 Manila (02:00 UTC), Day 49. P817M unexplained-wealth charge. Volunteered.",
-                "Why it matters: rare VP defence in person.", "ABS-CBN · The Chronicle", "duterte"),
-            4: ("GLOBAL · MARKETS", "TODAY", "CONFIRMED", "BTC ~$53K",
+            3: ("M EAST · SAUDI", "UPDATE", "CLAIM", "4 OFFICERS",
+                "Chief +3 killed Thu. Riyadh: accident; officials: strike.",
+                "Why it matters: accident claim vs strike claim.", "Reuters · AP", "naval"),
+            4: ("SE ASIA · PHILIPPINES", "TODAY", "CONFIRMED", "DAY 49",
+                "VP due 10:00 (02:00 UTC). P817M unexplained charge. Volunteered.",
+                "", "ABS-CBN · The Chronicle", "duterte"),
+            5: ("GLOBAL · MARKETS", "TODAY", "CONFIRMED", "BTC ~$53K",
                 "BTC ~$53K Fri (Thu low $50.9K). Gold $3,737.", "", "Finnhub · Kitco", "markets"),
-            5: ("EUROPE · NATO", "UPDATE", "REPORTED", "NO CONSENSUS",
+            6: ("EUROPE · NATO", "UPDATE", "REPORTED", "NO CONSENSUS",
                 "Rubio Thu: Russia not serious. Rutte: no consensus.", "", "Reuters · Arab News", "nato"),
-            6: ("M EAST · SAUDI", "UPDATE", "CLAIM", "4 OFFICERS",
-                "Chief +3 killed Thu. Riyadh: accident; officials: strike.", "", "Reuters · AP", "naval"),
             7: ("S ASIA · INDIA", "UPDATE", "CONFIRMED", "14 OF 28",
                 "Rajya Sabha 177-65 Thu. Seats 543 to 815; 14/28 ratify.", "", "Hindu BusinessLine · TOI", "india"),
             8: ("N AMERICA · USA", "UPDATE", "REPORTED", "RECORDS KEPT",
@@ -647,11 +684,19 @@ class TestV4LightCards(unittest.TestCase):
                          "TODAY = happened / first reported Fri 4 Dec 2026 · UPDATE = earlier event, Friday development · DUE = later Friday (UTC). "
                          "Forecasts labelled. Compiled Fri ~01:00 UTC.")
         self.assertEqual(R.PINS, {
-            1: (0.59, 0.24), 2: (0.13, 0.56), 3: (0.81, 0.5), 4: (0.41, 0.56),
-            5: (0.5, 0.2), 6: (0.64, 0.47), 7: (0.69, 0.42), 8: (0.19, 0.3),
+            1: (0.59, 0.24), 2: (0.13, 0.56), 3: (0.64, 0.47), 4: (0.81, 0.5),
+            5: (0.41, 0.56), 6: (0.5, 0.2), 7: (0.69, 0.42), 8: (0.19, 0.3),
             9: (0.57, 0.37), 10: (0.47, 0.31), 11: (0.27, 0.53), 12: (0.35, 0.48),
             13: (0.44, 0.43),
         })
+        self.assertEqual(R.TIMELINE, [
+            ("02:00", "Duterte stand"),
+            ("04:30", "RBI decision"),
+            ("FRI", "Paris shadow talks"),
+            ("13:30", "US jobs"),
+            ("14:00", "Chess Game 9"),
+            ("FRI", "Remains to Guiana"),
+        ])
 
     def test_gutters_widened(self):
         L = R.LAYOUT
@@ -662,8 +707,9 @@ class TestV4LightCards(unittest.TestCase):
         self.assertEqual(L["scene_inset"], 5)
 
     def test_scene_heights_kept(self):
-        self.assertEqual(R.SCENE_H_LEAD, 82)
-        self.assertEqual(R.SCENE_H_MED, 54)
+        # v5 tiers: lead scenes 104px, medium scenes 44px.
+        self.assertEqual(R.SCENE_H_LEAD, 104)
+        self.assertEqual(R.SCENE_H_MED, 44)
 
     def test_contrast_facts_ink(self):
         self.assertEqual(R.FACTS_COLOR, R.INK)
@@ -681,29 +727,20 @@ class TestV4LightCards(unittest.TestCase):
         contrast = (lum((255, 255, 255)) + 0.05) / (lum(R.INK) + 0.05)
         self.assertGreaterEqual(contrast, 15, f"facts contrast {contrast:.2f}:1 too low")
 
-    def test_no_also_truncation(self):
-        # Guard: at the v4 ALSO sizes (10.5/9.5) no ALSO line may
-        # reach the 297px text width, so the truncation safeguard
-        # in render() never triggers.
-        from PIL import Image, ImageDraw
-        d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
-        for n, head, region, peg, ch, src in R.ALSO:
-            self.assertLessEqual(self._ink_w(d, head, R.font(R.SANSS, 10.5)), 297,
-                                 f"ALSO {n} headline would truncate")
-            meta = f"{region} · {peg} · {ch} · {src}"
-            self.assertLessEqual(self._ink_w(d, meta, R.font(R.SANS, 9.5)), 297,
-                                 f"ALSO {n} meta would truncate")
-
     def test_font_floor(self):
-        self.assertEqual(R.FS["med_head"], 17)
-        self.assertEqual(R.FS["med_facts"], 12.5)
-        self.assertEqual(R.FS["lead_facts"], 13.5)
+        # v5 honest sizes; A27's 9.5px ALSO headline is the one
+        # pinned exception, still on the 9.5px floor.
+        self.assertEqual(R.FS["lead_head"], 26)
+        self.assertEqual(R.FS["med_head"], 15)
+        self.assertEqual(R.FS["lead_facts"], 14)
+        self.assertEqual(R.FS["med_facts"], 11)
         self.assertEqual(R.FS["src"], 10.5)
         self.assertEqual(R.FS["label_med"], 10.5)
         self.assertEqual(R.FS["chip"], 9.5)
-        self.assertEqual(R.FS["also_head"], 10.5)
+        self.assertEqual(R.FS["also_head"], 10)
         self.assertEqual(R.FS["also_meta"], 9.5)
         self.assertEqual(R.FS["min"], 9.5)
+        self.assertEqual(R.ALSO_HEAD_EXCEPTIONS, {27: 9.5})
         sizes = [float(s) for s in re.findall(r"font\(\w+,\s*([0-9.]+)\)", self._render_src())]
         self.assertTrue(sizes)
         for s in sizes:
@@ -717,6 +754,241 @@ class TestV4LightCards(unittest.TestCase):
         mean = sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in px) / len(px)
         self.assertGreaterEqual(mean, 60, f"Kyiv dusk washed out: {mean:.0f}")
         self.assertLessEqual(mean, 110, f"Kyiv dusk too bright: {mean:.0f}")
+
+
+class TestV5TierHierarchy(unittest.TestCase):
+    """v5: editorial tier restructure (PLAN-v5, Session B patched).
+
+    Lead tier Kyiv / El Niño / Saudi at 26px headlines over 104px
+    scenes; Duterte demoted to medium panel 4; mediums 15px/44px;
+    ALSO one line per story with ink-rule truncation. Written
+    first (TDD): these tests must fail on the v4 renderer.
+    """
+
+    def _box(self, d, text, fnt):
+        return d.textbbox((0, 0), text, font=fnt)
+
+    def _bbox2(self, d, text, fnt):
+        return self._box(d, text, fnt)[2]
+
+    def test_lead_tier_stories(self):
+        self.assertEqual([p["scene"] for p in R.PANELS[:3]],
+                         ["kyiv", "elnino", "naval"], "lead tier must be Kyiv/El Niño/Saudi")
+        self.assertEqual([p["n"] for p in R.PANELS], list(range(1, 14)))
+        self.assertEqual(R.PANELS[3]["scene"], "duterte", "Duterte demoted to medium panel 4")
+        self.assertEqual(R.PANELS[3]["n"], 4)
+
+    def test_tier_sizes(self):
+        self.assertEqual(R.FS["lead_head"], 26)
+        self.assertEqual(R.FS["med_head"], 15)
+        self.assertEqual(R.FS["lead_facts"], 14)
+        self.assertEqual(R.FS["med_facts"], 11)
+        self.assertEqual(R.FS["also_head"], 10)
+        self.assertEqual(R.ALSO_HEAD_EXCEPTIONS, {27: 9.5})
+        self.assertEqual(R.SCENE_H_LEAD, 104)
+        self.assertGreaterEqual(R.SCENE_H_LEAD, 100)
+        self.assertEqual(R.SCENE_H_MED, 44)
+        L = R.LAYOUT
+        self.assertEqual(L["lead_h"], 292)
+        self.assertEqual(L["med_h"], 162)
+        self.assertEqual(L["bottom_h"], 200)
+        self.assertEqual(L["map_w"], 300)
+        self.assertEqual((L["map_box_w"], L["map_box_h"]), (280, 170))
+        self.assertEqual(L["also_text_w"], 305)
+        for key, size in R.FS.items():
+            self.assertGreaterEqual(size, 9.5, f"font {key} below floor")
+
+    def test_duterte_condensed(self):
+        p = R.PANELS[3]
+        self.assertEqual(p["facts"],
+                         "VP due 10:00 (02:00 UTC). P817M unexplained charge. Volunteered.")
+        for tok in ("10:00", "02:00", "P817M", "unexplained", "charge", "Volunteered"):
+            self.assertIn(tok, p["facts"], f"Duterte facts lost {tok}")
+        self.assertIn("49", p["badge"])
+        self.assertIn("Manila", " ".join(p["head"]))
+        self.assertIn("Friday", " ".join(p["head"]))
+        from PIL import Image, ImageDraw
+        d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        f = R.font(R.SANSS, 11)
+        lines = R.wrap(d, p["facts"], f, 182.1)
+        self.assertEqual(len(lines), 2, f"Duterte facts must fit 2 medium lines: {lines}")
+        inks = [self._box(d, ln, f)[2] - self._box(d, ln, f)[0] for ln in lines]
+        self.assertEqual(inks, [172, 181], "Duterte ink widths drifted from PLAN-v5")
+
+    def test_why_lines(self):
+        self.assertEqual(R.PANELS[0]["why"],
+                         "Why it matters: daylight strikes now hit daily life.")
+        self.assertEqual(R.PANELS[1]["why"],
+                         "Why it matters: heat, floods, food prices worldwide.")
+        self.assertEqual(R.PANELS[2]["why"],
+                         "Why it matters: accident claim vs strike claim.")
+        for p in R.PANELS[3:]:
+            self.assertEqual(p["why"], "", f"medium panel {p['n']} must not carry a why-line")
+        from PIL import Image, ImageDraw
+        d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        for p in R.PANELS[:3]:
+            ink = self._bbox2(d, p["why"], R.font(R.SANSB, 11)) - self._box(d, p["why"], R.font(R.SANSB, 11))[0]
+            self.assertLessEqual(ink, R.LAYOUT["lead_text_w"], f"lead {p['n']} why overflow")
+
+    def test_masthead_lead_line(self):
+        self.assertEqual(
+            R.MASTHEAD_LEAD,
+            "Kyiv mourns 13 · record El Niño nears peak · Saudi ship: accident or strike? · "
+            "Bitcoin slides, gold climbs · Paris shadow-fleet talks")
+        from PIL import Image, ImageDraw
+        d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        ink = self._bbox2(d, R.MASTHEAD_LEAD, R.font(R.SANSB, 11.5))
+        self.assertLessEqual(ink, 1000, "masthead lead line overflow")
+
+    def _also_snapshot(self):
+        return {
+            14: "US jobs report due 13:30…",
+            15: "RBI decision due 04:30 UTC…",
+            16: "80 UK MPs demand Gaza aid…",
+            17: "Seoul: Beijing silence…",
+            18: "China robot-love rules…",
+            19: "Nepal toll 5,366…",
+            20: "Gambia eve: 1.15M voters…",
+            21: "Hasan awaits Supreme Court…",
+            22: "Billionaires pass 3,000; wealth…",
+            23: "Trump $1.5T, $4T claim…",
+            24: "Maya tombs unveiled…",
+            25: "Nobel chair row deepens…",
+            26: "US scholar Min Zin detention…",
+            27: "S. Sudan registration ends Sat…",
+            28: "Italy probes pileup…",
+            29: "ASX futures +0.1% Fri…",
+            30: "Aikman won't return to ESPN…",
+            31: "Oscars head to YouTube…",
+            32: "South Korea EV plan: 2M…",
+            33: "France logs hottest year…",
+        }
+
+    def test_also_one_line(self):
+        from PIL import Image, ImageDraw
+        d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        snap = self._also_snapshot()
+        for n, head, region, peg, ch, src in R.ALSO:
+            htxt, hsize, off, segs = R.also_line(n)
+            self.assertEqual(htxt, snap[n], f"ALSO {n} render headline drifted")
+            self.assertTrue(htxt.endswith("…"), f"ALSO {n} must end with ellipsis")
+            suffix = "".join(t for t, _c in segs)
+            self.assertEqual(suffix, f" · {region} · {ch} · {src}",
+                             f"ALSO {n} suffix must carry region/chip/source whole")
+            hb = self._bbox2(d, htxt, R.font(R.SANSS, hsize))
+            sb = self._bbox2(d, suffix, R.font(R.SANS, 9.5))
+            self.assertEqual(off, hb + 2, f"ALSO {n} suffix offset must be headline ink + 2")
+            self.assertLessEqual(hb + 2 + sb, 305, f"ALSO {n} line ink overflow: {hb + 2 + sb}")
+            self.assertGreaterEqual(hsize, 9.5, f"ALSO {n} headline below font floor")
+
+    def test_also_word_rules(self):
+        stop = {"is", "to", "in", "on", "of", "the", "a", "an", "at", "by", "for", "vs"}
+        compressions = {19, 23, 24, 26, 27, 28}
+        self.assertEqual(set(R.ALSO_COMPRESSIONS), compressions)
+        snap = self._also_snapshot()
+        for n, head, region, peg, ch, src in R.ALSO:
+            htxt, hsize, _off, _segs = R.also_line(n)
+            self.assertEqual(hsize, 9.5 if n == 27 else 10,
+                             f"ALSO {n} headline size drifted")
+            words = htxt[:-1].rstrip(" ·,;:").split()
+            frozen = head.split()
+            if n in compressions:
+                self.assertEqual(htxt, R.ALSO_COMPRESSIONS[n], f"ALSO {n} compression drifted")
+                # Subsequence of frozen words (punctuation-insensitive;
+                # A27 "S." is the one pinned abbreviation of "South").
+                def norm(w):
+                    return w.strip(" ·,;:")
+                sub = [norm(w) for w in words]
+                full = [norm(w) for w in frozen]
+                pos = 0
+                for w in sub:
+                    if w == "S.":
+                        w = "South"
+                    while pos < len(full) and full[pos] != w:
+                        pos += 1
+                    self.assertLess(pos, len(full),
+                                    f"ALSO {n} word {w!r} not a frozen subsequence")
+                    pos += 1
+            else:
+                norm_words = [w.strip(" ·,;:") for w in words]
+                norm_frozen = [w.strip(" ·,;:") for w in frozen]
+                self.assertEqual(norm_words, norm_frozen[:len(norm_words)],
+                                 f"ALSO {n} render words must be a frozen word prefix")
+                self.assertNotIn(words[-1].strip(" ·,;:").lower(), stop,
+                                 f"ALSO {n} ends with a dangling function word")
+                self.assertEqual(htxt, snap[n])
+
+    def test_also_peg_color_legend(self):
+        self.assertIn("red region = TODAY, grey = UPDATE", R.ALSO_TITLE)
+        for n, head, region, peg, ch, src in R.ALSO:
+            _htxt, _hsize, _off, segs = R.also_line(n)
+            colors = {t.strip(): c for t, c in segs if t.strip()}
+            self.assertEqual(colors[region], R.PEG_COLORS[peg],
+                             f"ALSO {n} region colour must encode its peg")
+            self.assertEqual(colors[ch], R.CHIP_COLORS[ch],
+                             f"ALSO {n} chip colour drifted")
+
+    def test_pins_new_numbering(self):
+        import math
+        self.assertEqual(R.PINS, {
+            1: (0.59, 0.24), 2: (0.13, 0.56), 3: (0.64, 0.47), 4: (0.81, 0.5),
+            5: (0.41, 0.56), 6: (0.5, 0.2), 7: (0.69, 0.42), 8: (0.19, 0.3),
+            9: (0.57, 0.37), 10: (0.47, 0.31), 11: (0.27, 0.53), 12: (0.35, 0.48),
+            13: (0.44, 0.43),
+        })
+        # Pins follow stories: pin 3 sits at Saudi's v4 pin-6 spot.
+        self.assertEqual(R.PINS[3], (0.64, 0.47))
+        self.assertEqual(R.PINS[4], (0.81, 0.5))
+        L = R.LAYOUT
+        pts = {n: (fx * L["map_box_w"], fy * L["map_box_h"]) for n, (fx, fy) in R.PINS.items()}
+        mind = min(math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1])
+                   for a in pts for b in pts if a < b)
+        self.assertGreaterEqual(mind, 16, f"map pins too close: {mind:.1f}px")
+        self.assertEqual(sorted(R.PINS), [p["n"] for p in R.PANELS])
+
+    def test_lead_scenes_simplified(self):
+        import inspect
+        for fn in (R.scene_elnino, R.scene_naval):
+            src = inspect.getsource(fn)
+            self.assertNotIn("pts", src, f"{fn.__name__} still draws wave lines")
+        for fn in (R.scene_kyiv, R.scene_elnino, R.scene_naval):
+            self.assertNotIn(".arc(", inspect.getsource(fn), f"{fn.__name__} must not use arcs")
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (315, 104), (255, 255, 255))
+        R.scene_naval(ImageDraw.Draw(img), 0, 0, 315, 104)
+        reds = sum(1 for yy in range(30, 100) for xx in range(40, 90)
+                   if img.getpixel((xx, yy)) == (190, 30, 30))
+        self.assertGreater(reds, 200, "Saudi '?' ink too small in its measured rect")
+        hull = sum(1 for yy in range(66, 104) for xx in range(315)
+                   if img.getpixel((xx, yy)) == (66, 76, 92))
+        self.assertGreater(hull, 500, "Saudi hull missing from the sea band")
+        img2 = Image.new("RGB", (315, 104), (255, 255, 255))
+        R.scene_elnino(ImageDraw.Draw(img2), 0, 0, 315, 104)
+        bulb = sum(1 for yy in range(74, 104) for xx in range(220, 315)
+                   if img2.getpixel((xx, yy)) == (190, 30, 30))
+        self.assertGreater(bulb, 200, "El Niño thermometer bulb missing")
+        img3 = Image.new("RGB", (220, 90), (255, 255, 255))
+        R.scene_kyiv(ImageDraw.Draw(img3), 0, 0, 220, 90)
+        bright = sum(1 for r, g, b in img3.getdata() if r > 200 and g > 150 and b < 140)
+        self.assertGreater(bright, 120, "Kyiv candle too small")
+
+    def test_scene_containment(self):
+        # No scene may paint outside its own rect (v4's El Niño
+        # sun rays crossed the scene roof; v5 geometry fixes it).
+        from PIL import Image, ImageDraw
+        cases = [(p["scene"], 315, 104) if p["n"] <= 3 else (p["scene"], 184, 44)
+                 for p in R.PANELS]
+        for name, w, h in cases:
+            img = Image.new("RGB", (w + 80, h + 60), (255, 255, 255))
+            R.SCENES[name](ImageDraw.Draw(img), 40, 30, w, h)
+            for yy in range(h + 60):
+                for xx in range(w + 80):
+                    # PIL rectangles paint both endpoints, so the
+                    # scene rect includes its x+w / y+h edge pixels.
+                    if 40 <= xx <= 40 + w and 30 <= yy <= 30 + h:
+                        continue
+                    self.assertEqual(img.getpixel((xx, yy)), (255, 255, 255),
+                                     f"scene {name} paints outside its rect at ({xx},{yy})")
 
 
 if __name__ == "__main__":
