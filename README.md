@@ -9,10 +9,14 @@ Entry for the make.fun competition
 (`news-image-20261204`).
 
 One 1024×1024 front page summing up Friday 4 December 2026: 33 numbered
-stories across 10 regions, 13 illustrated panels with flat scenes, a
-UTC timeline, a "Friday in numbers" stat band, a pin map (pins 1–13),
-an ALSO list (14–33), and a DATE CHECK bar naming stories deliberately
-left out because they belong to other days. Every story carries its
+stories across 10 regions, 13 illustrated panels, each with a large
+story-specific pictogram scene (Kyiv skyline and candle, sun and
+thermometer, gavel and witness chair, B coin and gold bars, NATO
+compass star, warship, India map pin, chip, 48-vs-46 bars, tanker,
+plane and house, plane and coffins, chess knight and 5–3), a UTC
+timeline, a pin map (pins 1–13), an ALSO list (14–33), and a DATE
+CHECK bar naming stories deliberately left out because they belong
+to other days. Every story carries its
 source outlets, a status chip (CONFIRMED / REPORTED / CLAIM /
 OFFICIAL), and a peg: TODAY (happened or first reported on 4 December)
 or UPDATE (earlier event with its Friday development named). Items

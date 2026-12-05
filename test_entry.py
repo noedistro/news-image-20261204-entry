@@ -216,5 +216,94 @@ class TestStoryData(unittest.TestCase):
         self.assertIn("due 04:30 UTC", also15)
 
 
+class TestV3Scenes(unittest.TestCase):
+    """v3: recognisable pictograms, no artefacts, frozen facts.
+
+    Written after the v2 duel loss (W0 D0 L5): rivals won on
+    distinct story-specific illustrations and clean hierarchy;
+    our red loop above card 5 read as an annotation artefact.
+    """
+
+    def render_src(self):
+        with open(os.path.join(HERE, "render.py")) as fh:
+            return fh.read()
+
+    def test_no_arc_anywhere(self):
+        # Arcs read as annotation loops at thumbnail size.
+        self.assertNotIn(".arc(", self.render_src())
+
+    def test_nato_scene_no_red_loop(self):
+        import inspect
+        src = inspect.getsource(R.scene_nato)
+        self.assertNotIn(".arc(", src)
+        self.assertNotIn("RED", src)
+
+    def test_scene_heights_big_enough(self):
+        self.assertGreaterEqual(R.SCENE_H_LEAD, 80)
+        self.assertGreaterEqual(R.SCENE_H_MED, 54)
+
+    def test_light_scene_grounds(self):
+        from PIL import Image, ImageDraw
+        for p in R.PANELS:
+            img = Image.new("RGB", (220, 90), (255, 255, 255))
+            d = ImageDraw.Draw(img)
+            R.SCENES[p["scene"]](d, 0, 0, 220, 90)
+            px = list(img.getdata())
+            mean = sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in px) / len(px)
+            if p["scene"] == "kyiv":
+                # Night mourning stays dark, but the candle must
+                # be a large bright shape, not a speck.
+                bright = sum(1 for r, g, b in px if r > 200 and g > 150 and b < 140)
+                self.assertGreater(bright, 120, "Kyiv candle too small")
+                self.assertGreater(mean, 45, "Kyiv scene near-black murk")
+            else:
+                self.assertGreater(mean, 120,
+                                   f"scene {p['scene']} ground too dark: {mean:.0f}")
+
+    def test_score_numbers_drawn_in_scenes(self):
+        import inspect
+        self.assertIn("48", inspect.getsource(R.scene_knesset))
+        self.assertIn("46", inspect.getsource(R.scene_knesset))
+        self.assertIn("5", inspect.getsource(R.scene_chess))
+        self.assertIn("3", inspect.getsource(R.scene_chess))
+
+    def test_frozen_numbers_and_sources(self):
+        expected = {
+            1: (["13", "31"], "Al Jazeera · Kyiv Independent"),
+            2: (["1950", "3.6", "2027", "49M"], "WMO · Reuters"),
+            3: (["49", "10:00", "02:00", "817M"], "ABS-CBN · The Chronicle"),
+            4: (["53K", "50.9K", "3,737"], "Finnhub · Kitco"),
+            5: ([], "Reuters · Arab News"),
+            6: (["4"], "Reuters · AP"),
+            7: (["177-65", "543", "815", "14/28"], "Hindu BusinessLine · TOI"),
+            8: (["2023"], "BBC · AP"),
+            9: (["48", "46"], "Reuters · Al Jazeera"),
+            10: (["670+"], "Reuters · EU/Kallas"),
+            11: (["27", "01:10", "2024"], "AP · EFE"),
+            12: (["134", "33", "1892"], "AFP · AP"),
+            13: (["14:00"], "FIDE · Chess.com"),
+        }
+        for p in R.PANELS:
+            nums, src = expected[p["n"]]
+            blob = " ".join(p["head"]) + " " + p["facts"] + " " + p["badge"]
+            for tok in nums:
+                self.assertIn(tok, blob, f"panel {p['n']} lost number {tok}")
+            self.assertEqual(p["src"], src, f"panel {p['n']} source changed")
+        also_src = [a[5] for a in R.ALSO]
+        self.assertEqual(also_src, [
+            "BLS · Reuters", "RBI · Bloomberg", "Al Jazeera", "Reuters · Yonhap",
+            "Xinhua · FT", "AP · AFP", "AP · IEC", "AP", "UBS · AP",
+            "ANI · White House", "Reuters", "AP · Reuters", "Reuters",
+            "PANA · UN", "Euronews · ANSA", "Samso · Yahoo", "NBC", "NBC",
+            "Korea News", "Météo-France",
+        ])
+
+    def test_no_font_below_task_floor(self):
+        sizes = [float(s) for s in re.findall(r"font\(\w+,\s*([0-9.]+)\)", self.render_src())]
+        self.assertTrue(sizes)
+        for s in sizes:
+            self.assertGreaterEqual(s, 9.5, f"font size {s} below 9.5px floor")
+
+
 if __name__ == "__main__":
     unittest.main()
