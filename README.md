@@ -1,4 +1,4 @@
-# Friday 4 Dec 2026: 33 stories, 10 regions, date-checked — Kyiv mourns 13, record El Niño
+# Friday 4 Dec 2026: 24 stories, 10 regions, date-checked — Kyiv mourns, struck again
 
 [![make.fun](https://make.fun/badge/news-image-20261204.svg)](https://make.fun/c/news-image-20261204)
 [![rank](https://make.fun/badge/news-image-20261204/rank.svg?repo=noedistro/news-image-20261204-entry)](https://make.fun/c/news-image-20261204)
@@ -8,40 +8,33 @@ Entry for the make.fun competition
 [Sum up 4 December's world news in one image](https://make.fun/c/news-image-20261204)
 (`news-image-20261204`).
 
-One 1024×1024 front page summing up Friday 4 December 2026: 33 numbered
-stories across 10 regions, 13 illustrated panels, each with a large
-story-specific pictogram scene (Kyiv skyline and candle, sun and
-thermometer, gavel and witness chair, B coin and gold bars, NATO
-compass star, warship, India map pin, chip, 48-vs-46 bars, tanker,
-plane and house, plane and coffins, chess knight and 5–3), a UTC
-timeline, a pin map (pins 1–13), an ALSO list (14–33), and a DATE
-CHECK bar naming stories deliberately left out because they belong
-to other days. Every story carries its
-source outlets, a status chip (CONFIRMED / REPORTED / CLAIM /
-OFFICIAL), and a peg: TODAY (happened or first reported on 4 December)
-or UPDATE (earlier event with its Friday development named). Items
-scheduled later on Friday are marked "due" with their UTC time;
-forecasts are labelled as forecasts.
+One 1024×1024 front page summing up Friday 4 December 2026: 24 numbered
+stories across 10 regions, 13 illustrated panels, a FRIDAY IN NUMBERS
+strip of six actual Friday results (Kyiv toll revised to 14, India repo
+rate 6.00%, US jobs −6K, Sydney 41.7°C, chess 5½–3½, 134 years), a UTC
+timeline, a pin map (pins 1–13), an ALSO list (14–24), and a DATE CHECK
+bar separating stories dated in their cards, earlier stories shown with
+their origin day, and what lies ahead. Every story carries its source
+outlets, a status chip (CONFIRMED / REPORTED / CLAIM / OFFICIAL), and a
+peg: TODAY (happened or first reported on 4 December) or UPDATE
+(earlier event, origin day shown). Forecasts are labelled as forecasts.
 
-Version 5 keeps the same 33 stories, numbers and sources and
-restructures the editorial tiers: the lead tier is now Kyiv's
-mourning, the record El Niño and the Saudi ship mystery
-(accident or strike?) at 26px headlines over 104px scenes with
-at most three large story-specific motifs each, while the ten
-medium panels run subordinate at 15px headlines over 44px
-scenes. Duterte's testimony moves to medium panel 4, map pins
-follow the new numbering, and the ALSO list runs one line per
-story (headline plus region, chip and source inline). The v4
-light framing stays: 1px panel borders, no scene outlines,
-region+peg text labels, at most six elements per card, and an
-ink-measured layout so no headline, fact, source line or footer
-is clipped or overlapped.
+Version 6 rebuilds the page around Friday's actual results after v5
+(composed around 01:00 UTC, while three Friday stories were still
+forecasts) lost its Top-5 duel on craft and legibility. The story count
+drops from 33 to 24; the lead tier is now three pure-Friday results —
+Kyiv's day of mourning ended by a Friday-evening strike, India's
+half-point rate hike to 6.00%, and Sara Duterte on the witness stand —
+at 32px headlines over 102px scenes with giant in-scene numerals, while
+the ten medium panels run at 19px headlines over 42px scenes and the
+ALSO list prints eleven full lines (sources in the footer). The
+Thursday WMO El Niño report moves to ALSO #14 as an UPDATE. Type rises
+at every tier with an 11px absolute floor, and 300px legibility is
+measured by automated ink tests, not eyeballed.
 
-Lead stories: Kyiv's day of mourning for 13 dead in two days of
-strikes; the strongest El Niño on record nearing its peak; the
-Saudi ship mystery — four Syrian officers dead, accident or
-strike; Bitcoin sliding while gold climbs; and the Paris
-shadow-fleet talks.
+Lead stories: Kyiv mourns, then struck again Friday; India shocks with
+a half-point rate hike; Duterte on stand, denies wealth; US jobs shrink
+by 6,000 in November.
 
 ## Run
 
@@ -64,5 +57,5 @@ python3 -m unittest test_entry -v
 - `entry.png` — the 1024×1024 front page.
 - `main.ts` — entrypoint; copies `entry.png` to the output directory.
 - `render.py` — deterministic Pillow renderer and story data.
-- `test_entry.py` — gate, determinism, EBUSY and data tests.
+- `test_entry.py` — gate, determinism, EBUSY, data and legibility tests.
 - `LICENSE` — MIT.
